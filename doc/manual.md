@@ -6570,26 +6570,23 @@ Lookup rules for template parameters
 ------------------------------------
 
 A parameter `p` in a template is even substituted in the expression `x.p`.
-Thus, template arguments can be used as field names and a global symbol can be
-shadowed by the same argument name even when fully qualified:
+Thus, template arguments can be used as field names:
 
   ```nim
-  # module 'm'
-
   type
-    Lev = enum
-      levA, levB
+    Point = object
+      x, y: int
 
-  var abclev = levB
+  template get(point: Point, field: untyped): int =
+    point.field
 
-  template tstLev(abclev: Lev) =
-    echo abclev, " ", m.abclev
-
-  tstLev(levA)
-  # produces: 'levA levA'
+  echo get(Point(x: 1, y: 2), y)
+  # produces: '2'
   ```
 
-But the global symbol can properly be captured by a `bind` statement:
+This does not apply if `x` is the name of a module: `m.p` then refers to the
+symbol `p` of the module `m`, so a global symbol cannot be shadowed by a
+parameter of the same name when it is fully qualified:
 
   ```nim
   # module 'm'
@@ -6601,7 +6598,6 @@ But the global symbol can properly be captured by a `bind` statement:
   var abclev = levB
 
   template tstLev(abclev: Lev) =
-    bind m.abclev
     echo abclev, " ", m.abclev
 
   tstLev(levA)
